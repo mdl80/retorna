@@ -1,7 +1,10 @@
 """Este modulo de test realiza los tests sobre la vista de account"""
 
 from django.urls import reverse
+from accounts.models import UserRetorna
 import pytest
+
+from accounts.services import create_UsuarioRetorna
 
 
 @pytest.mark.django_db
@@ -32,15 +35,19 @@ def test_login_page_redirecciona_a_home(client):
     assert "retorna" in response.content.decode('utf-8')
 
 @pytest.mark.django_db
-def test_crear_usuarioRetorna(username,email,password,razonsocial,cuit):
-    """Funcion para crear un usuario de tipo UserRetorna"""
-    from accounts.models import crearUsuarioRetorna 
-    user = crearUsuarioRetorna.objects.create(
-        username=username,
-        email=email,
-        password=password,
-        razonsocial=razonsocial,
-        cuit=cuit
+def test_crear_usuarioRetorna():
+    """Prueba la creación de un usuario de tipo UserRetorna"""
+
+    user =create_UsuarioRetorna(
+        email="marcelo.llanes@gmail.com",
+        password="Exb02081903",
+        razonsocial="botellita",
+        cuit="11978811000"
     )
-    print(f"Usuario creado: {user.username}, {user.email}, {user.razonsocial}, {user.cuit}")
-    return user
+
+    print(f"\nUsuario creado: {user.email}")
+    print(f"Razón social: {user.razonsocial}")
+    print(f"CUIT: {user.cuit}")
+
+    assert user.email == "marcelo.llanes@gmail.com"
+    assert user.check_password("Exb02081903")
